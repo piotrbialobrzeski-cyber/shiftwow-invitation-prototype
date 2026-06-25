@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShiftWow · Onboarding — User Invitation Settings (Prototype)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ----------------------------------------------------------------
+       Design tokens — copied 1:1 from ShiftWow design system
+       (src/index.css light theme + tokens/generated-tailwind.config.cjs)
+       ---------------------------------------------------------------- */
+    :root {
+      /* primitive colors */
+      --colors-neutral-0:   rgb(255, 255, 255);
+      --colors-neutral-50:  rgb(245, 245, 246);
+      --colors-neutral-100: rgb(242, 243, 243);
+      --colors-neutral-150: rgb(230, 230, 232);
+      --colors-neutral-300: rgb(179, 181, 185);
+      --colors-neutral-600: rgb(102, 105, 111);
+      --colors-neutral-900: rgb(46, 47, 50);
+      --colors-neutral-1100: rgb(29, 29, 32);
+      --colors-blue-600:    rgb(37, 103, 234);
+      --colors-blue-700:    rgb(11, 81, 217);
+      --colors-blue-opacity-600-8: rgba(37, 103, 234, 0.08);
+      --colors-neutral-opacity-1200-8:  rgba(22, 22, 24, 0.08);
+      --colors-neutral-opacity-1200-12: rgba(22, 22, 24, 0.12);
+
+      /* semantic tokens */
+      --static-background-base:    var(--colors-neutral-0);
+      --static-background-strong:  var(--colors-neutral-100);
+      --static-background-subtle:  var(--colors-neutral-50);
+      --static-border-base:        var(--colors-neutral-opacity-1200-12);
+      --static-border-subtle:      var(--colors-neutral-opacity-1200-8);
+      --static-text-base:          var(--colors-neutral-900);
+      --static-text-strong:        var(--colors-neutral-1100);
+      --static-text-subtle:        var(--colors-neutral-600);
+
+      --dynamic-background-primary-default:         var(--colors-blue-600);
+      --dynamic-background-primary-hover:           var(--colors-blue-700);
+      --dynamic-background-primary-disabled:        var(--colors-neutral-150);
+      --dynamic-background-primary-opacity-default: var(--colors-blue-opacity-600-8);
+      --dynamic-text-primary-default:               var(--colors-blue-600);
+      --dynamic-text-on-primary-default:            var(--colors-neutral-0);
+      --dynamic-border-secondary-default:           var(--colors-neutral-150);
+      --dynamic-border-secondary-hover:             var(--colors-neutral-300);
+      --dynamic-border-primary-elevated-default:    var(--colors-blue-600);
+
+      /* radii */
+      --radius-control-medium: 0.375rem; /* 6px  */
+      --radius-control-large:  0.5rem;   /* 8px  */
+      --radius-container-medium: 0.75rem;/* 12px */
+
+      /* layout */
+      --navbar-expanded: 244px;
+      --header-height: 64px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: var(--static-text-strong);
+      background: var(--static-background-base);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---- typography utilities (from tailwind.config.cjs @apply layer) ---- */
+    .typography-title-md      { font-size: 1.5rem;   font-weight: 500; line-height: 2rem;    letter-spacing: -0.025em; }
+    .typography-title-sm      { font-size: 1.25rem;  font-weight: 500; line-height: 1.75rem; letter-spacing: -0.025em; }
+    .typography-label-strong-sm { font-size: .875rem; font-weight: 500; line-height: 1.25rem; letter-spacing: 0; }
+    .typography-label-strong-md { font-size: 1rem;    font-weight: 500; line-height: 1.5rem;  letter-spacing: -0.0125em; }
+    .typography-label-sm      { font-size: .875rem;  font-weight: 400; line-height: 1.25rem; letter-spacing: -0.0125em; }
+    .typography-body-lg       { font-size: 1rem;     font-weight: 400; line-height: 1.5rem;  letter-spacing: -0.0125em; }
+    .typography-body-md       { font-size: .875rem;  font-weight: 400; line-height: 1.25rem; letter-spacing: -0.0125em; }
+    .typography-caption-md    { font-size: .75rem;   font-weight: 400; line-height: 1rem;    letter-spacing: 0.025em; }
+
+    /* ----------------------------------------------------------------
+       Header  (SettingsHeader.tsx)
+       ---------------------------------------------------------------- */
+    .settings-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-height);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 16px;
+      background: var(--static-background-base);
+      border-bottom: 1px solid var(--static-border-base);
+      z-index: 50;
+    }
+    .header-title { flex: 1; }
+
+    /* IconButton  preset=border variant=secondary */
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      border-radius: var(--radius-control-large);
+      border: 1px solid var(--dynamic-border-secondary-default);
+      background: var(--static-background-base);
+      color: var(--static-text-strong);
+      cursor: pointer;
+      transition: background .12s, border-color .12s;
+    }
+    .icon-button:hover { border-color: var(--dynamic-border-secondary-hover); }
+    .icon-button svg { width: 20px; height: 20px; }
+
+    /* Button  preset=fill variant=primary size=lg */
+    .button-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0 16px;
+      border: none;
+      border-radius: var(--radius-control-large);
+      background: var(--dynamic-background-primary-default);
+      color: var(--dynamic-text-on-primary-default);
+      cursor: pointer;
+      transition: background .12s;
+    }
+    .button-primary:hover:not(:disabled) { background: var(--dynamic-background-primary-hover); }
+    .button-primary:disabled {
+      background: var(--dynamic-background-primary-disabled);
+      color: var(--static-text-subtle);
+      cursor: not-allowed;
+    }
+
+    /* ----------------------------------------------------------------
+       Sidebar  (SettingsAdvanced.tsx + NavbarLink.tsx)
+       ---------------------------------------------------------------- */
+    .sidebar {
+      position: fixed;
+      top: var(--header-height);
+      bottom: 0; left: 0;
+      width: var(--navbar-expanded);
+      overflow: auto;
+      padding: 20px 12px;
+      background: var(--static-background-subtle);
+      border-right: 1px solid var(--static-border-subtle);
+      z-index: 40;
+    }
+    .navbar-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 32px;
+      margin-bottom: 8px;
+      padding: 0 12px;
+      border-radius: var(--radius-control-medium);
+      white-space: nowrap;
+      overflow: hidden;
+      /* typography-label-strong-sm */
+      font-size: .875rem; font-weight: 500; line-height: 1.25rem;
+      text-decoration: none;
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+    }
+    /* inactive (disabled) buttons — all existing settings pages */
+    .navbar-link--inactive {
+      color: var(--static-text-base);
+      opacity: .45;
+      cursor: not-allowed;
+    }
+    /* active page */
+    .navbar-link--active {
+      background: var(--dynamic-background-primary-opacity-default);
+      color: var(--dynamic-text-primary-default);
+      cursor: default;
+    }
+    .nav-section-label {
+      padding: 0 12px;
+      margin: 14px 0 8px;
+      color: var(--static-text-subtle);
+      text-transform: uppercase;
+      /* typography-caption */
+      font-size: .6875rem; font-weight: 600; line-height: 1rem; letter-spacing: 0.04em;
+    }
+
+    /* ----------------------------------------------------------------
+       Content
+       ---------------------------------------------------------------- */
+    .content {
+      padding-top: var(--header-height);
+      padding-left: var(--navbar-expanded);
+      min-height: 100vh;
+    }
+    .content-inner { padding: 40px 48px 64px; max-width: 1120px; }
+    .page-title { margin: 0 0 24px; }
+
+    /* Tabs  (Tabs.tsx type=regular size=sm) */
+    .tabs-list {
+      display: flex;
+      gap: 20px;
+      border-bottom: 1px solid var(--static-border-subtle);
+      margin-bottom: 8px;
+    }
+    .tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 2px 12px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      cursor: pointer;
+      font-family: inherit;
+      /* typography-label-strong-sm */
+      font-size: .875rem; font-weight: 500; line-height: 1.25rem;
+      color: var(--static-text-subtle);
+    }
+    .tab--active {
+      color: var(--static-text-strong);
+      border-bottom-color: var(--dynamic-border-primary-elevated-default);
+    }
+    .tab--inactive { opacity: .55; cursor: not-allowed; }
+
+    /* ----------------------------------------------------------------
+       Settings rows  (SettingsFieldWrapper.tsx)
+       ---------------------------------------------------------------- */
+    .settings-section { margin-top: 8px; }
+    .settings-field {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 72px;
+      padding: 20px 24px;
+      background: var(--static-background-base);
+      border-bottom: 1px solid var(--static-border-subtle);
+    }
+    .settings-field__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      color: var(--static-text-strong);
+    }
+    .settings-field__hint {
+      margin-top: 6px;
+      color: var(--static-text-subtle);
+    }
+
+    /* TextInput / Select  (TextInput.tsx — rounded-control-large, h-8) */
+    .control {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      border: 1px solid var(--dynamic-border-secondary-default);
+      background: var(--static-background-base);
+      border-radius: var(--radius-control-large);
+      color: var(--static-text-strong);
+      transition: border-color .12s, outline-color .12s;
+    }
+    .control:hover { border-color: var(--dynamic-border-secondary-hover); }
+    .control:focus-within {
+      outline: 2px solid var(--dynamic-border-primary-elevated-default);
+      outline-offset: -1px;
+      border-color: var(--dynamic-border-primary-elevated-default);
+    }
+    .control input,
+    .control select {
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      /* typography-label-sm */
+      font-size: .875rem; font-weight: 400; line-height: 1.25rem;
+      color: var(--static-text-strong);
+      padding: 0 12px;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+    .control input { cursor: text; }
+    .control--date { padding-right: 6px; }
+    .control--date input { padding-right: 4px; }
+    .control--select { position: relative; }
+    .control--select select { padding-right: 32px; }
+    .control--select .chevron {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      color: var(--static-text-subtle);
+      display: inline-flex;
+    }
+    .control--select .chevron svg { width: 16px; height: 16px; }
+    .control input[type="date"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; }
+
+    .prototype-banner {
+      position: fixed; bottom: 12px; right: 12px;
+      background: var(--static-text-strong);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: .75rem; font-weight: 500;
+      letter-spacing: .02em;
+      opacity: .85;
+      z-index: 60;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- ===================== Header ===================== -->
+  <header class="settings-header">
+    <button class="icon-button" title="Back" aria-label="Back">
+      <!-- IconArrowLeft -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="header-title typography-title-sm">Settings</div>
+    <button class="button-primary typography-label-strong-md" id="saveBtn" disabled>Save Settings</button>
+  </header>
+
+  <!-- ===================== Sidebar ===================== -->
+  <nav class="sidebar">
+    <!-- Existing settings pages — rendered as inactive buttons -->
+    <button class="navbar-link navbar-link--inactive" disabled>Company Profile</button>
+    <button class="navbar-link navbar-link--inactive" disabled>Billing</button>
+    <button class="navbar-link navbar-link--inactive" disabled>Locations</button>
+    <button class="navbar-link navbar-link--inactive" disabled>Access Level Permissions</button>
+    <button class="navbar-link navbar-link--inactive" disabled>Schedule Settings</button>
+    <button class="navbar-link navbar-link--inactive" disabled>System Settings</button>
+    <button class="navbar-link navbar-link--inactive" disabled>Payroll Integrations</button>
+    <button class="navbar-link navbar-link--inactive" disabled>Structure</button>
+    <button class="navbar-link navbar-link--inactive" disabled>Devices</button>
+    <button class="navbar-link navbar-link--inactive" disabled>Notifications</button>
+
+    <!-- New page -->
+    <button class="navbar-link navbar-link--active" aria-current="page">User Invitation</button>
+  </nav>
+
+  <!-- ===================== Content ===================== -->
+  <main class="content">
+    <div class="content-inner">
+      <h1 class="page-title typography-title-md">User Invitation</h1>
+
+      <!-- Settings -->
+      <section class="settings-section">
+
+        <!-- Setting 1: fixed expiration date & time for onboarding invitations -->
+        <div class="settings-field">
+          <div class="settings-field__row typography-body-lg">
+            <span>All invitations sent to new employees during onboarding expire on</span>
+            <span class="control control--date">
+              <input type="date" id="onboardingExpiryDate" value="2026-07-15" />
+            </span>
+            <span>at</span>
+            <span class="control control--select">
+              <select id="onboardingExpiryTime" aria-label="Expiration time">
+                <option>12:00 AM</option><option>06:00 AM</option><option>08:00 AM</option>
+                <option>09:00 AM</option><option>10:00 AM</option><option>12:00 PM</option>
+                <option>02:00 PM</option><option>04:00 PM</option><option selected>05:00 PM</option>
+                <option>06:00 PM</option><option>08:00 PM</option><option>11:59 PM</option>
+              </select>
+              <span class="chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </span>
+          </div>
+          <div class="settings-field__hint typography-body-md">
+            Applies to every onboarding invitation in this batch — they all expire at this date and time.
+          </div>
+        </div>
+
+        <!-- Setting 2: relative expiry for invitations sent after onboarding -->
+        <div class="settings-field">
+          <div class="settings-field__row typography-body-lg">
+            <span>After the initial onboarding, each new invitation email link sent to an employee expires after</span>
+            <span class="control control--select">
+              <select id="postExpiryValue" aria-label="Expiration amount"></select>
+              <span class="chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </span>
+            <span class="control control--select">
+              <select id="postExpiryUnit" aria-label="Expiration unit">
+                <option value="hours" selected>hours</option>
+                <option value="days">days</option>
+              </select>
+              <span class="chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </span>
+            <span>.</span>
+          </div>
+          <div class="settings-field__hint typography-body-md">
+            For example, set <strong>7&nbsp;hours</strong> or <strong>2&nbsp;days</strong> after the link is sent.
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <div class="prototype-banner">Prototype</div>
+
+  <script>
+    // Populate the amount dropdown (1–30)
+    (function () {
+      const sel = document.getElementById('postExpiryValue');
+      for (let i = 1; i <= 30; i++) {
+        const o = document.createElement('option');
+        o.value = String(i);
+        o.textContent = String(i);
+        if (i === 7) o.selected = true;
+        sel.appendChild(o);
+      }
+    })();
+
+    // Enable "Save Settings" once the user changes any value (mirrors the
+    // dirty-state behaviour of the real Settings screen).
+    (function () {
+      const saveBtn = document.getElementById('saveBtn');
+      const fields = ['onboardingExpiryDate', 'onboardingExpiryTime', 'postExpiryValue', 'postExpiryUnit']
+        .map((id) => document.getElementById(id));
+      const markDirty = () => { saveBtn.disabled = false; };
+      fields.forEach((f) => { f.addEventListener('change', markDirty); f.addEventListener('input', markDirty); });
+      saveBtn.addEventListener('click', () => {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saved';
+        setTimeout(() => { saveBtn.textContent = 'Save Settings'; }, 1400);
+      });
+    })();
+  </script>
+</body>
+</html>
