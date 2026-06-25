@@ -287,6 +287,8 @@
     .control--date { padding-right: 6px; }
     .control--date input { padding-right: 4px; }
     .control--select { position: relative; }
+    .control--number { width: 60px; }
+    .control--number input { width: 100%; text-align: left; }
     .control--select select { padding-right: 32px; }
     .control--select .chevron {
       position: absolute;
@@ -376,12 +378,12 @@
         <div class="settings-field">
           <div class="settings-field__row typography-body-lg">
             <span>After the initial onboarding, each new invitation email link sent to an employee expires after</span>
-            <span class="control control--select">
-              <select id="postExpiryValue" aria-label="Expiration amount"></select>
-              <span class="chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            <span class="control control--number">
+              <input type="text" id="postExpiryValue" inputmode="numeric" aria-label="Expiration amount" value="7" />
             </span>
             <span class="control control--select">
               <select id="postExpiryUnit" aria-label="Expiration unit">
+                <option value="minutes">minutes</option>
                 <option value="hours" selected>hours</option>
                 <option value="days">days</option>
               </select>
@@ -401,16 +403,21 @@
   <div class="prototype-banner">Prototype</div>
 
   <script>
-    // Populate the amount dropdown (1–30)
+    // Amount field — allow positive integers only (strip non-digits & leading zeros)
     (function () {
-      const sel = document.getElementById('postExpiryValue');
-      for (let i = 1; i <= 30; i++) {
-        const o = document.createElement('option');
-        o.value = String(i);
-        o.textContent = String(i);
-        if (i === 7) o.selected = true;
-        sel.appendChild(o);
-      }
+      const input = document.getElementById('postExpiryValue');
+      const sanitize = () => {
+        const cleaned = input.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+        if (cleaned !== input.value) input.value = cleaned;
+      };
+      input.addEventListener('input', sanitize);
+      // Block characters that type="text" would otherwise accept
+      input.addEventListener('keydown', (e) => {
+        if (['e', 'E', '+', '-', '.', ','].includes(e.key)) e.preventDefault();
+      });
+      input.addEventListener('blur', () => {
+        if (input.value === '' || input.value === '0') input.value = '1';
+      });
     })();
 
     // Enable "Save Settings" once the user changes any value (mirrors the
